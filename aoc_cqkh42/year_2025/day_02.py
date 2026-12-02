@@ -14,17 +14,17 @@ import functools
 
 COMPLEX = re.compile(r"^(\d+)(\1+)$")
 
+
+
+@functools.cache
 def repeating(length: int):
     nums = set()
-    half = length // 2
-    for i in range(1, half+1):
-        if length % i == 0:
-            start = int("1" + "0" * (i - 1))
-            end = int("9" * i)
-            for num in range(start, end+1):
-                nums.add(int(str(num) * (length // i)))
-            # we use this as a length
-     
+    valid_sizes = (i for i in range(1, (length // 2) + 1) if not length % i)
+    for i in valid_sizes:
+        start = int("1" + "0" * (i - 1))
+        end = int("9" * i)
+        for num in range(start, end+1):
+                nums.add(int(str(num) * (length // i)))     
     return nums
 
 class Solution(BaseSolution):
@@ -32,24 +32,25 @@ class Solution(BaseSolution):
 
     def _parse(self: Self) -> Any:
         simple = 0
-        complex = 0
+        all_nums = []
         for start, end in more_itertools.chunked(self.numbers, 2):
-            for num in range(start, abs(end) + 1):
-                n = str(num)
-                match = COMPLEX.match(n)
-                if match:
-                    complex += num
-                    if len(set(match.groups())) == 1:
-                        simple += num
+            ranged = range(start, abs(end) + 1)
+
+            # r = []
+            for length in range(len(str(start)), len(str(end)) + 1):
+                all_nums.extend(i for i in repeating(length) if i in ranged)
+
+        complex = sum(all_nums)
+        for num in all_nums:
+            n = str(num)
+            if n[:len(n) // 2] == n[len(n) // 2:]:
+                simple += num
             
         return simple, complex
 
-    @functools.cache
     def part_a(self: Self) -> int:
         """Answer part a.
         """
-        a = repeating(4)
-        print(a)
         return (self.parsed[0])
 
     def part_b(self: Self) -> int:
