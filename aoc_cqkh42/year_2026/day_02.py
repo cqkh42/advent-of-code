@@ -56,7 +56,6 @@ def _walk(route):
     p = pairwise([5] + route)
     counted = Counter(p)
     return sum(DISTANCES[*steps] * count for steps, count in counted.items())
-    return sum(DISTANCES[*steps] for steps in pairwise([5] + route))
 
 class Solution(BaseSolution):
     """Solutions for day 2 of 2026's Advent of Code."""
