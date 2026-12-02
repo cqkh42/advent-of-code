@@ -1,4 +1,5 @@
 import pytest
+import networkx as nx
 
 from aoc_cqkh42.year_2025 import day_11
 
@@ -39,3 +40,20 @@ def test_part_a(solution_a):
 
 def test_part_b(solution_b):
     assert solution_b.part_b() == 2
+
+def test_prune_graph_long_chain():
+    graph = nx.DiGraph()
+    graph.add_edges_from(
+        [(0, 1), (1,2), (2,3)]
+    )
+    pruned_graph = day_11._prune_graph(graph)
+    assert list(pruned_graph.edges) == [(0, 3)]
+
+def test_prune_graph_fork():
+    graph = nx.DiGraph()
+    graph.add_edges_from(
+        [(0, 1), (0,2), (1,3), (2,3), (2,4)]
+    )
+    pruned_graph = day_11._prune_graph(graph)
+    assert sorted(pruned_graph.edges) == [(0,2), (0, 3), (2,3), (2,4),]
+    
