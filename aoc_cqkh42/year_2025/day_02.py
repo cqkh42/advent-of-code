@@ -11,9 +11,18 @@ import re
 from aoc_cqkh42 import submit_answers
 from aoc_cqkh42.helpers.base_solution import BaseSolution
 import functools
+import math
 
 COMPLEX = re.compile(r"^(\d+)(\1+)$")
 
+@functools.cache
+def _single_num(i: int, length: int):
+    nums = set()
+    start = int("1" + "0" * (i - 1))
+    end = int("9" * i)
+    for num in range(start, end+1):
+        nums.add(int(str(num) * (length // i)))    
+    yield from nums
 
 
 @functools.cache
@@ -21,10 +30,7 @@ def repeating(length: int):
     nums = set()
     valid_sizes = (i for i in range(1, (length // 2) + 1) if not length % i)
     for i in valid_sizes:
-        start = int("1" + "0" * (i - 1))
-        end = int("9" * i)
-        for num in range(start, end+1):
-                nums.add(int(str(num) * (length // i)))     
+        nums.update(_single_num(i, length))  
     return nums
 
 class Solution(BaseSolution):
@@ -34,11 +40,8 @@ class Solution(BaseSolution):
         simple = 0
         all_nums = []
         for start, end in more_itertools.chunked(self.numbers, 2):
-            ranged = range(start, abs(end) + 1)
-
-            # r = []
             for length in range(len(str(start)), len(str(end)) + 1):
-                all_nums.extend(i for i in repeating(length) if i in ranged)
+                all_nums.extend(i for i in repeating(length) if i in range(start, abs(end) + 1))
 
         complex = sum(all_nums)
         for num in all_nums:
