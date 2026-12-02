@@ -5,17 +5,15 @@ Read the full puzzle at https://adventofcode.com/2026/day/2
 """
 __all__ = ["Solution"]
 
-from collections import Counter
-import math
 from typing import Self
 
 from aoc_cqkh42 import submit_answers
 from aoc_cqkh42.helpers.base_solution import BaseSolution
 
-COLOURS = "roygbv"
+COLOUR_MAP = {colour: i for i, colour in enumerate("roygbv")}
 
 def _walk(route):
-    indices = [COLOURS.index(colour) for colour in route]
+    indices = (COLOUR_MAP[colour] for colour in route)
     steps = 0
     for step in indices:
         current = steps % 6
@@ -37,7 +35,7 @@ class Solution(BaseSolution):
     def part_b(self: Self) -> int:
         """Answer part b.
         """
-        key = COLOURS[0] + COLOURS[-1:0:-1] 
+        key = "rvbgyo"
         s = sorted(self.input_, key=lambda x: key.index(x))
         return _walk(s)
 
