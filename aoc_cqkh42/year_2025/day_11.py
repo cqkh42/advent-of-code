@@ -66,7 +66,7 @@ class Solution(BaseSolution):
     def part_b(self: Self) -> int:
         """Answer part b."""
         # graph = _prune_graph(self.parsed)
-        print(self.parsed)
+        # print(self.parsed)
         for node in list(self.parsed):
             ins = [i[0] for i in self.parsed.in_edges(node)]
             outs =[i[1] for i in self.parsed.out_edges(node)]
@@ -77,7 +77,7 @@ class Solution(BaseSolution):
         for node in self.parsed:
             ins = [i[0] for i in self.parsed.in_edges(node)]
             outs =[i[1] for i in self.parsed.out_edges(node)]
-            print(f"{node}: {ins=}, {outs=}")
+            # print(f"{node}: {ins=}, {outs=}")
         # raise
 
             # if len(outs) != 1:
