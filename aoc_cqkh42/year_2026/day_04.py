@@ -10,34 +10,24 @@ import itertools
 import re
 from typing import Self
 
+import more_itertools
 from aoc_cqkh42 import submit_answers
 from aoc_cqkh42.helpers.base_solution import BaseSolution
 
-
-@functools.cache
-def get_strings(length, colours):
-    if length == 1:
-        return list(colours)
-    elif length == 2:
-        pairs = itertools.product(colours, colours)
-        
-    else:
-        pairs = itertools.product(colours, get_strings(length-1, colours))
-    return ["".join(pair) for pair in pairs]
+def test_chunks(phrase, size):
+    chunks = more_itertools.chunked(phrase, size)
+    flipped = itertools.zip_longest(*chunks, fillvalue="?")
+    for column in flipped:
+        u = set(column)
+        u.add("?")
+        if len(u) > 2:
+            return False
+    return True
 
 def _solve(phrase):
-    unique = tuple([i for i in set(phrase) if i != "?"])
-    if not unique:
-        return "b"
-    if len(unique) == 1:
-        return unique[0]
-    for size in range(1, len(phrase)+1):
-        print(size)
-        for option in get_strings(size, unique):
-            c = itertools.cycle(option)
-            s = "".join(next(c) for _ in range(len(phrase)))
-            if all(mine == theirs or theirs == "?" for mine, theirs in zip(s, phrase)):
-                return option
+    for size in range(1, len(phrase) + 1):
+        if test_chunks(phrase, size):
+            return size
 
 
 class Solution(BaseSolution):
@@ -46,17 +36,14 @@ class Solution(BaseSolution):
     def part_a(self: Self) -> int:
         """Answer part a.
         """
-        c = (len(_solve(line)) for line in self.lines)
+        c = ((_solve(line)) for line in self.lines)
         return sum(c)
-        return None
     
     def part_b(self: Self) -> int:
         """Answer part b.
         """
         phrase = self.input_.replace("\n", "")
-        print(len(phrase))
-        return len(_solve(phrase))
-        return None
+        return (_solve(phrase))
 
 
 if __name__ == "__main__":
