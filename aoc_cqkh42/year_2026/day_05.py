@@ -70,7 +70,8 @@ class Microwave:
             for func in self.functions:
                 result = func(start)
                 new.add(result)
-        self.seen.update(new) 
+        return new
+
 
 
 
@@ -81,17 +82,24 @@ class Solution(BaseSolution):
         """Answer part a.
         """
         microwave = Microwave(self.input_.split(" "))
-        microwave.press()
-        microwave.press()
-        microwave.press()
+        for _ in range(3):
+            new = microwave.press()
+            microwave.seen.update(new)
         return sum({int(num) for num in microwave.seen})
     
     def part_b(self: Self) -> int:
         """Answer part b.
         """
-        return
-        phrase = self.input_.replace("\n", "")
-        return (_solve(phrase))
+        microwave = Microwave(self.input_.split(" "))
+        while True:
+            new = microwave.press()
+            new = {i for i in new if len(i) <= 4}
+            new = new.difference(microwave.seen)
+            if not new:
+                break
+            microwave.seen.update(new)
+        return sum({int(num) for num in microwave.seen})
+
 
 
 if __name__ == "__main__":
