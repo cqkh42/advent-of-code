@@ -67,9 +67,8 @@ class Microwave:
     def press(self):
         new = set()
         for start in self.seen:
-            for func in self.functions:
-                result = func(start)
-                new.add(result)
+            x = {func(start) for func in self.functions}
+            new.update(x)
         return new
 
 
