@@ -54,8 +54,9 @@ class Solution(BaseSolution):
         c = 0
 
         # print(coords)
-        pairs = set(itertools.permutations(self.get_coords(), 2))
-        tops = ((a, b) for a, b in pairs if b[0] > a[0] and b[1] < a[1])
+        pairs = set(tuple([min(x), max(x)]) for x in itertools.combinations(self.get_coords(), 2))
+
+        tops = ((a, b) for a, b in pairs if b[1] < a[1])
         for (a_x, a_y), (b_x, b_y) in tops:
             x_diff = b_x - a_x
             y_diff = a_y - b_y
