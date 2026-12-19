@@ -85,17 +85,17 @@ class Solution(BaseSolution):
         r_2 = distance_squared(dist[2], sigma[2])
         r_3 = distance_squared(dist[3], sigma[3])
 
-        a = 2 * (x_2 - x_1)
-        b = 2 * (y_2 - y_1)
+        a = (x_2 - x_1)
+        b = (y_2 - y_1)
         c = r_1 - r_2 - (x_1**2) + (x_2**2) - (y_1**2) + (y_2**2)
-        d = 2 * (x_3 - x_2)
-        e = 2 * (y_3 - y_2)
+        d = (x_3 - x_2)
+        e = (y_3 - y_2)
         f = r_2 - r_3 - (x_2**2) + (x_3**2) - (y_2**2) + (y_3**2)
 
-        delta = a*e - b*d
+        delta = (a*e - b*d)
 
-        x = ((c *e) - (b*f))// delta
-        y = ((a * f) - (c*d)) // delta
+        x = ((c *e) - (b*f))// (delta*2)
+        y = ((a * f) - (c*d)) // (delta*2)
 
         return f"{x},{y}"
 
