@@ -4,23 +4,17 @@ Python based solutions to the annual Advent of Code challenge, with
 scaffolding heavily supplied by
 [advent-of-code-data](https://github.com/wimglenn/advent-of-code-data).
 
-![2015](https://img.shields.io/badge/2015-50%2F50-brightgreen)
+<!-- aoc-badges:start -->
+<!-- aoc-badges:end -->
 
-![2016](https://img.shields.io/badge/2016-50%2F50-brightgreen)
+Stars are only counted for parts the code in this repo reproduces
+correctly on every run (see [ci/README.md](ci/README.md)).
 
-![2017](https://img.shields.io/badge/2017-40%2F50-brightgreen)
+## Timings
 
-![2018](https://img.shields.io/badge/2018-06%2F50-brightgreen)
-
-![2019](https://img.shields.io/badge/2019-35%2F50-brightgreen)
-
-![2020](https://img.shields.io/badge/2020-36%2F50-brightgreen)
-
-![2021](https://img.shields.io/badge/2021-32%2F50-brightgreen)
-
-![2022](https://img.shields.io/badge/2022-29%2F50-brightgreen)
-
-![2023](https://img.shields.io/badge/2023-09%2F50-brightgreen)
+<!-- aoc-timings:start -->
+_Populated automatically by the "Advent of Code progress" workflow._
+<!-- aoc-timings:end -->
 
 ## Setup
 

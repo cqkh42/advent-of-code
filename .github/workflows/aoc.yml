@@ -1,0 +1,81 @@
+name: Advent of Code progress
+
+on:
+  push:
+    branches: [main]
+    paths: ["aoc_cqkh42/**", "ci/**", "requirements.txt", ".github/workflows/aoc.yml"]
+  workflow_dispatch:
+    inputs:
+      years:
+        description: "Only these years (space separated, blank = all)"
+        required: false
+  schedule:
+    # Weekly, so expired tokens / slow regressions get noticed even when idle
+    - cron: "23 7 * * 1"
+
+# never let two runs fight over the cache branch or the README commit
+concurrency:
+  group: aoc-progress
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  progress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      AOCD_DIR: ${{ github.workspace }}/../aocd-cache
+      AOC_CACHE_PASSPHRASE: ${{ secrets.AOC_CACHE_PASSPHRASE }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Restore encrypted puzzle cache
+        run: bash ci/cache.sh restore
+
+      - name: Fetch missing inputs/answers (throttled)
+        id: sync
+        env:
+          AOC_SESSION: ${{ secrets.AOC_SESSION }}
+        run: python ci/aoc_ci.py sync ${{ inputs.years && format('--years {0}', inputs.years) || '' }}
+
+      - name: Save encrypted puzzle cache
+        if: always() && steps.sync.outcome != 'skipped'
+        run: bash ci/cache.sh save
+
+      - name: Benchmark (offline)
+        run: python ci/aoc_ci.py bench --output bench.json ${{ inputs.years && format('--years {0}', inputs.years) || '' }}
+
+      - name: Update README
+        if: ${{ !inputs.years }}
+        run: |
+          python ci/aoc_ci.py readme --results bench.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet README.md; then
+            echo "README unchanged"
+          else
+            git commit -m "Update AoC progress and timings [skip ci]" README.md
+            git pull --rebase -q origin main
+            git push origin HEAD:main
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bench-results
+          path: bench.json
+
+      - name: Flag expired session token
+        if: steps.sync.outputs.token_dead == 'true'
+        run: |
+          echo "::error::AoC session token is missing or expired - new puzzles were not fetched."
+          echo "Refresh it with: gh secret set AOC_SESSION"
+          exit 1
